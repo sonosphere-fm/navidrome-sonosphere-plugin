@@ -1,0 +1,128 @@
+{
+  "name": "navidrome-sonosphere-plugin",
+  "author": "navidrome-sonosphere-plugin contributors",
+  "version": "0.1.1",
+  "description": "Fetches artist and album metadata from Sonosphere and scrobbles plays to it via its ListenBrainz- or Last.fm-compatible API",
+  "website": "https://sonosphere.fm",
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "user_tokens": {
+          "type": "string",
+          "title": "User tokens",
+          "description": "Per-user ListenBrainz tokens as 'navidromeUser=token,navidromeUser2=token2'. These take priority over the shared token."
+        },
+        "token": {
+          "type": "string",
+          "title": "Shared token",
+          "description": "ListenBrainz token used when a user has no entry in User tokens."
+        },
+        "user_logins": {
+          "type": "string",
+          "title": "User logins",
+          "description": "Fallback Last.fm-style logins as 'navidromeUser=sonosphereUsername:password'."
+        },
+        "lastfm_username": {
+          "type": "string",
+          "title": "Shared Sonosphere username",
+          "description": "Fallback 2.0 username used when no token or per-user login is configured."
+        },
+        "lastfm_password": {
+          "type": "string",
+          "title": "Shared Sonosphere password",
+          "description": "Password for the shared 2.0 username."
+        },
+        "api_key": {
+          "type": "string",
+          "title": "API key (2.0 password scrobbling)",
+          "description": "Create an API account under Sonosphere Settings > Applications. Not needed for token scrobbling."
+        },
+        "api_secret": {
+          "type": "string",
+          "title": "Shared secret (2.0 password scrobbling)",
+          "description": "Shared secret from the same Sonosphere API account."
+        },
+        "cache_ttl_days": {
+          "type": "integer",
+          "title": "Cache TTL (days)",
+          "description": "How long to cache successful artist and album metadata lookups.",
+          "default": 7
+        }
+      }
+    },
+    "uiSchema": {
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Label",
+          "text": "ListenBrainz tokens (no API account needed)"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/user_tokens",
+          "options": { "format": "password" }
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/token",
+          "options": { "format": "password" }
+        },
+        {
+          "type": "Label",
+          "text": "Optional Last.fm 2.0 password scrobbling"
+        },
+        {
+          "type": "Control",
+          "scope": "#/properties/user_logins",
+          "options": { "format": "password" }
+        },
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/lastfm_username"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/lastfm_password",
+              "options": { "format": "password" }
+            }
+          ]
+        },
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/api_key"
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/api_secret",
+              "options": { "format": "password" }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/cache_ttl_days"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "permissions": {
+    "http": {
+      "reason": "Read Sonosphere metadata and submit scrobbles/now-playing updates",
+      "requiredHosts": ["sonosphere.fm"]
+    },
+    "kvstore": {
+      "reason": "Cache metadata, authorization results, and Last.fm 2.0 session keys",
+      "maxSize": "1MB"
+    },
+    "users": {
+      "reason": "Receive scrobble events only for users assigned to this plugin"
+    }
+  }
+}
