@@ -98,6 +98,15 @@ fn primary_artist(track: &TrackInfo) -> &str {
         .unwrap_or(&track.album_artist)
 }
 
+fn album_artist(track: &TrackInfo) -> Option<&str> {
+    track
+        .album_artists
+        .iter()
+        .map(|artist| artist.name.as_str())
+        .chain([track.album_artist.as_str()])
+        .find(|name| !name.is_empty())
+}
+
 fn listen_item(track: &TrackInfo, listened_at: Option<i64>) -> ListenItem {
     let artist_mbids: Vec<String> = track
         .artists
@@ -129,6 +138,7 @@ fn listen_item(track: &TrackInfo, listened_at: Option<i64>) -> ListenItem {
                 } else {
                     Some(track.mbz_recording_id.clone())
                 },
+                release_artist_name: album_artist(track).map(str::to_string),
                 release_mbid: if track.mbz_album_id.is_empty() {
                     None
                 } else {
@@ -179,6 +189,9 @@ fn signed_track_params(
     ];
     if !track.album.is_empty() {
         params.push(("album".to_string(), track.album.clone()));
+        if let Some(name) = album_artist(track) {
+            params.push(("albumArtist".to_string(), name.to_string()));
+        }
     }
     if track.duration > 0.0 {
         params.push(("duration".to_string(), (track.duration as i64).to_string()));
@@ -352,6 +365,30 @@ mod tests {
         track.artist.clear();
         track.album_artist = "Album artist".to_string();
         assert_eq!(primary_artist(&track), "Album artist");
+    }
+
+    #[test]
+    fn album_artist_prefers_the_structured_name_over_the_display_string() {
+        let mut track = track();
+        assert_eq!(album_artist(&track), None);
+        track.album_artist = "Composer • Lyricist".to_string();
+        assert_eq!(album_artist(&track), Some("Composer • Lyricist"));
+        track.album_artists = vec![ArtistRef {
+            name: "Composer".to_string(),
+            ..Default::default()
+        }];
+        assert_eq!(album_artist(&track), Some("Composer"));
+    }
+
+    #[test]
+    fn both_submission_paths_send_the_album_artist() {
+        let mut track = track();
+        track.album_artist = "Various Artists".to_string();
+        let payload = serde_json::to_value(listen_payload(&track, Some(1234))).unwrap();
+        let info = &payload["payload"][0]["track_metadata"]["additional_info"];
+        assert_eq!(info["release_artist_name"], "Various Artists");
+        let params = signed_track_params("track.scrobble", &track, Some(1234), "key", "session");
+        assert!(params.contains(&("albumArtist".to_string(), "Various Artists".to_string())));
     }
 
     #[test]

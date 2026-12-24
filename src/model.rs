@@ -129,6 +129,8 @@ pub struct ListenAdditionalInfo {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recording_mbid: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub release_artist_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub release_mbid: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub artist_mbids: Option<Vec<String>>,
