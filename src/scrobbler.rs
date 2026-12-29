@@ -98,6 +98,15 @@ fn primary_artist(track: &TrackInfo) -> &str {
         .unwrap_or(&track.album_artist)
 }
 
+fn artist_names(track: &TrackInfo) -> Vec<String> {
+    track
+        .artists
+        .iter()
+        .map(|artist| artist.name.clone())
+        .filter(|name| !name.is_empty())
+        .collect()
+}
+
 fn album_artist(track: &TrackInfo) -> Option<&str> {
     track
         .album_artists
@@ -144,6 +153,7 @@ fn listen_item(track: &TrackInfo, listened_at: Option<i64>) -> ListenItem {
                 } else {
                     Some(track.mbz_album_id.clone())
                 },
+                artist_names: artist_names(track),
                 artist_mbids: if artist_mbids.is_empty() {
                     None
                 } else {
@@ -192,6 +202,16 @@ fn signed_track_params(
         if let Some(name) = album_artist(track) {
             params.push(("albumArtist".to_string(), name.to_string()));
         }
+        if !track.mbz_album_id.is_empty() {
+            params.push(("mbidRelease".to_string(), track.mbz_album_id.clone()));
+        }
+    }
+    let names = artist_names(track);
+    if names.len() > 1 {
+        params.push((
+            "guests".to_string(),
+            serde_json::json!(names[1..]).to_string(),
+        ));
     }
     if track.duration > 0.0 {
         params.push(("duration".to_string(), (track.duration as i64).to_string()));
@@ -389,6 +409,17 @@ mod tests {
         assert_eq!(info["release_artist_name"], "Various Artists");
         let params = signed_track_params("track.scrobble", &track, Some(1234), "key", "session");
         assert!(params.contains(&("albumArtist".to_string(), "Various Artists".to_string())));
+    }
+
+    #[test]
+    fn both_submission_paths_send_every_artist_and_the_release() {
+        let payload = serde_json::to_value(listen_payload(&track(), Some(1234))).unwrap();
+        let info = &payload["payload"][0]["track_metadata"]["additional_info"];
+        assert_eq!(info["artist_names"], serde_json::json!(["First", "Second"]));
+        assert_eq!(info["release_mbid"], "rel-id");
+        let params = signed_track_params("track.scrobble", &track(), Some(1234), "key", "session");
+        assert!(params.contains(&("guests".to_string(), "[\"Second\"]".to_string())));
+        assert!(params.contains(&("mbidRelease".to_string(), "rel-id".to_string())));
     }
 
     #[test]

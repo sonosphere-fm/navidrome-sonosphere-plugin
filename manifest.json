@@ -1,7 +1,7 @@
 {
   "name": "navidrome-sonosphere-plugin",
   "author": "navidrome-sonosphere-plugin contributors",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Fetches artist and album metadata from Sonosphere and scrobbles plays to it via its ListenBrainz- or Last.fm-compatible API",
   "website": "https://sonosphere.fm",
   "config": {

@@ -17,6 +17,8 @@ Use Navidrome 0.63.1 or later for per-user scrobbling. Earlier releases omit the
    ```
 4. In Navidrome, go to **Settings → Plugins → navidrome-sonosphere-plugin**, configure credentials, assign the users allowed to scrobble, and enable the plugin.
 
+The `Agents` entry only controls metadata lookups. Leave the plugin out of the list if you only want scrobbling, or put it last to use it only when other agents have nothing.
+
 Plugins with the `users` permission cannot be enabled until at least one user (or "Allow all users") is assigned in the plugin settings.
 
 If upgrading from `sonosphere.ndp`, disable the old plugin and move its archive out of the plugins folder before enabling the new one. Navidrome uses the filename as the plugin ID, so re-enter your credentials and user permissions under the new ID and update any `Agents` entry.
@@ -57,6 +59,6 @@ make check test package
 
 `make package` bundles the manifest, WebAssembly, and license into `navidrome-sonosphere-plugin.ndp`. GitHub Actions checks, tests, and builds on every branch push and pull request. The repository contains source code; the generated `.ndp` is ignored by Git and published only as a GitHub Release asset.
 
-To publish a release, commit matching versions in `Cargo.toml`, `Cargo.lock`, and `manifest.json`, then push the matching version tag (currently `v0.1.1`). GitHub Actions publishes the tested package as a GitHub Release asset.
+To publish a release, commit matching versions in `Cargo.toml`, `Cargo.lock`, and `manifest.json`, then push the matching version tag (currently `v0.1.2`). GitHub Actions publishes the tested package as a GitHub Release asset.
 
 Licensed under the [GNU Affero General Public License v3.0](LICENSE).
